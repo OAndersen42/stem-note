@@ -85,3 +85,23 @@ export const DEFAULT_NOTE_SETTINGS: NoteSettings = {
     neutral:   { bg: '#ffffff', text: '#000000' },
   },
 };
+
+export interface PrintOptions {
+  copies: number;
+  paper: 'A4' | 'Letter';
+  orientation: 'portrait' | 'landscape';
+  marginMm: number;
+  gapMm: number;
+  cutMarks: boolean;
+  tapeTabMm: number; // blank strip above the note for tape; 0 = none
+}
+
+export const DEFAULT_PRINT_OPTIONS: PrintOptions = {
+  copies: 1,
+  paper: 'A4',
+  orientation: 'portrait',
+  marginMm: 10,
+  gapMm: 4,
+  cutMarks: true,
+  tapeTabMm: 0,
+};

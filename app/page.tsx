@@ -1,18 +1,41 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import GpxUpload from '@/components/GpxUpload';
 import ElevationProfile from '@/components/ElevationProfile';
 import EventList from '@/components/EventList';
 import HillConfigPanel from '@/components/HillConfig';
 import SettingsPanel from '@/components/SettingsPanel';
 import StemNote from '@/components/StemNote';
-import { RoutePoint, EventRecord, Hill, HillConfig, NoteSettings, DEFAULT_NOTE_SETTINGS } from '@/lib/types';
+import PrintPanel from '@/components/PrintPanel';
+import {
+  RoutePoint, EventRecord, Hill, HillConfig, NoteSettings, DEFAULT_NOTE_SETTINGS,
+  PrintOptions, DEFAULT_PRINT_OPTIONS,
+} from '@/lib/types';
 import { smoothElevation } from '@/lib/elevation';
 import { autoDetectHills, DEFAULT_HILL_CONFIG } from '@/lib/hillDetection';
-import { printNote, saveAsPDF } from '@/lib/printUtils';
+import { printSheet, saveAsPDF } from '@/lib/printUtils';
 
-type Tab = 'edit' | 'settings';
+type Tab = 'edit' | 'settings' | 'print';
+
+const SETTINGS_KEY = 'stem-note.settings';
+const PRINT_KEY = 'stem-note.print';
+
+// Saved settings are merged over the defaults, so options added later still get a value
+function loadSaved<T extends object>(key: string, defaults: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return defaults;
+    const saved = JSON.parse(raw);
+    const merged = { ...defaults, ...saved } as T & { colors?: object };
+    if ('colors' in defaults) {
+      merged.colors = { ...(defaults as { colors: object }).colors, ...(saved.colors ?? {}) };
+    }
+    return merged;
+  } catch {
+    return defaults;
+  }
+}
 
 export default function Home() {
   const [route, setRoute] = useState<RoutePoint[]>([]);
@@ -23,6 +46,23 @@ export default function Home() {
   const [addMode, setAddMode] = useState<'feed' | null>(null);
   const [settings, setSettings] = useState<NoteSettings>(DEFAULT_NOTE_SETTINGS);
   const [activeTab, setActiveTab] = useState<Tab>('edit');
+  const [printOptions, setPrintOptions] = useState<PrintOptions>(DEFAULT_PRINT_OPTIONS);
+  const [loaded, setLoaded] = useState(false);
+
+  // Remember settings and print options between visits (this browser only)
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- one-off restore from localStorage after hydration */
+    setSettings(loadSaved(SETTINGS_KEY, DEFAULT_NOTE_SETTINGS));
+    setPrintOptions(loadSaved(PRINT_KEY, DEFAULT_PRINT_OPTIONS));
+    setLoaded(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  useEffect(() => {
+    if (loaded) localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }, [settings, loaded]);
+  useEffect(() => {
+    if (loaded) localStorage.setItem(PRINT_KEY, JSON.stringify(printOptions));
+  }, [printOptions, loaded]);
 
   const totalKm = route.length > 0 ? route[route.length - 1].cumDist : 0;
   const hasRoute = route.length > 0;
@@ -124,7 +164,7 @@ export default function Home() {
 
             {/* Tab switcher */}
             <div className="flex gap-1 p-1 bg-white/5 rounded-xl">
-              {(['edit', 'settings'] as Tab[]).map((tab) => (
+              {(['edit', 'settings', 'print'] as Tab[]).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -134,7 +174,7 @@ export default function Home() {
                       : 'text-white/40 hover:text-white/70'
                   }`}
                 >
-                  {tab === 'edit' ? 'Edit' : 'Settings'}
+                  {tab === 'edit' ? 'Edit' : tab === 'settings' ? 'Settings' : 'Print'}
                 </button>
               ))}
             </div>
@@ -201,6 +241,17 @@ export default function Home() {
               <SettingsPanel settings={settings} onChange={setSettings} />
             )}
 
+            {/* ── Print tab ── */}
+            {activeTab === 'print' && (
+              <PrintPanel
+                options={printOptions}
+                onChange={setPrintOptions}
+                noteWidthCm={settings.noteWidthCm}
+                raceName={raceName}
+                hasRoute={hasRoute}
+              />
+            )}
+
           </div>
 
           {/* ── Right panel: stem note preview ── */}
@@ -213,13 +264,14 @@ export default function Home() {
                 {hasRoute && (
                   <div className="flex gap-2">
                     <button
-                      onClick={() => printNote(raceName)}
+                      onClick={() => printSheet(raceName, settings.noteWidthCm, printOptions)}
                       className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
+                      title="Print settings are in the Print tab"
                     >
-                      Print
+                      Print{printOptions.copies > 1 ? ` ×${printOptions.copies}` : ''}
                     </button>
                     <button
-                      onClick={() => saveAsPDF(raceName, settings.noteWidthCm)}
+                      onClick={() => saveAsPDF(raceName, settings.noteWidthCm, printOptions.tapeTabMm)}
                       className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors"
                     >
                       PDF
@@ -254,7 +306,7 @@ export default function Home() {
 
               {hasRoute && (
                 <p className="text-white/30 text-xs mt-3 text-center">
-                  Set browser print margins to &ldquo;None&rdquo; for best results
+                  Copies, paper size and cut lines are in the Print tab
                 </p>
               )}
             </div>
