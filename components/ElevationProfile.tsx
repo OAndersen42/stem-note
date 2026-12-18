@@ -133,13 +133,29 @@ export default function ElevationProfile({ route, smoothedEle, events, addMode, 
             </g>
           ))}
 
+        {/* Neutral start band */}
+        {events
+          .filter((e) => e.type === 'neutral' && e.endKm != null && !isNaN(e.startKm) && !isNaN(e.endKm!))
+          .map((e) => (
+            <g key={e.id}>
+              <rect
+                x={xOf(e.startKm)} y={PAD.top}
+                width={Math.max(0, xOf(e.endKm!) - xOf(e.startKm))}
+                height={H - PAD.top - PAD.bottom}
+                fill="rgba(255,255,255,0.08)"
+              />
+              <line x1={xOf(e.endKm!)} y1={PAD.top} x2={xOf(e.endKm!)} y2={H - PAD.bottom}
+                stroke="rgba(255,255,255,0.6)" strokeWidth={1.5} />
+            </g>
+          ))}
+
         {/* Elevation fill + line */}
         <path d={fillPath} fill="url(#elevGrad)" />
         <path d={linePath} fill="none" stroke="#3b82f6" strokeWidth={2} />
 
         {/* Feedzone / sprint / custom point markers */}
         {events
-          .filter((e) => e.type !== 'hill' && e.type !== 'cobble' && !isNaN(e.startKm))
+          .filter((e) => e.type !== 'hill' && e.type !== 'cobble' && e.type !== 'neutral' && !isNaN(e.startKm))
           .map((e) => (
             <line
               key={e.id}

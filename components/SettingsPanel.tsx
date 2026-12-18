@@ -189,6 +189,7 @@ export default function SettingsPanel({ settings, onChange }: Props) {
         <ColorRow label="Feedzone"      value={settings.colors.feed}      onChange={setColor('feed')} />
         <ColorRow label="Sprint"        value={settings.colors.sprint}    onChange={setColor('sprint')} />
         <ColorRow label="Cobblestone"   value={settings.colors.cobble}    onChange={setColor('cobble')} />
+        <ColorRow label="Neutral"       value={settings.colors.neutral}   onChange={setColor('neutral')} />
         <ColorRow label="Custom"        value={settings.colors.custom}    onChange={setColor('custom')} />
       </div>
 

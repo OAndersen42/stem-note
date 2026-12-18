@@ -8,7 +8,7 @@ export interface RoutePoint {
 
 export interface EventRecord {
   id: string;
-  type: 'hill' | 'feed' | 'sprint' | 'custom' | 'cobble';
+  type: 'hill' | 'feed' | 'sprint' | 'custom' | 'cobble' | 'neutral';
   startKm: number;
   endKm: number | null;
   label: string;
@@ -58,6 +58,7 @@ export interface NoteSettings {
     sprint: RowColor;
     custom: RowColor;
     cobble: RowColor;
+    neutral: RowColor;
   };
 }
 
@@ -81,5 +82,6 @@ export const DEFAULT_NOTE_SETTINGS: NoteSettings = {
     sprint:    { bg: '#bfdbfe', text: '#000000' },
     custom:    { bg: '#ede9fe', text: '#000000' },
     cobble:    { bg: '#6b7280', text: '#ffffff' },
+    neutral:   { bg: '#ffffff', text: '#000000' },
   },
 };

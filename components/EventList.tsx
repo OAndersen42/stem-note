@@ -10,6 +10,7 @@ interface Props {
   onAddSprint: () => void;
   onAddCustom: () => void;
   onAddCobble: () => void;
+  onAddNeutral: () => void;
 }
 
 const TYPE_COLORS: Record<EventRecord['type'], string> = {
@@ -18,6 +19,7 @@ const TYPE_COLORS: Record<EventRecord['type'], string> = {
   sprint: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
   custom: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
   cobble: 'bg-gray-500/20 text-gray-300 border-gray-500/30',
+  neutral: 'bg-white/10 text-white/70 border-white/30',
 };
 
 const TYPE_LABELS: Record<EventRecord['type'], string> = {
@@ -26,10 +28,11 @@ const TYPE_LABELS: Record<EventRecord['type'], string> = {
   sprint: 'Sprint',
   custom: 'Point',
   cobble: 'Cobble',
+  neutral: 'Neutral',
 };
 
 const HAS_END_KM: Record<EventRecord['type'], boolean> = {
-  hill: true, feed: true, sprint: true, custom: false, cobble: true,
+  hill: true, feed: true, sprint: true, custom: false, cobble: true, neutral: true,
 };
 
 const COLOR_PRESETS: Array<{ label: string; color: RowColor }> = [
@@ -56,7 +59,7 @@ function categoryDefaultColor(ev: EventRecord): RowColor {
 // grid: type(58px) | startKm(68px) | label(1fr) | endKm(68px) | delete(28px)
 const GRID = 'grid grid-cols-[58px_68px_1fr_68px_28px]';
 
-export default function EventList({ events, onUpdate, onRemove, onAddFeed, onAddSprint, onAddCustom, onAddCobble }: Props) {
+export default function EventList({ events, onUpdate, onRemove, onAddFeed, onAddSprint, onAddCustom, onAddCobble, onAddNeutral }: Props) {
   if (events.length === 0) {
     return (
       <div className="bg-white/5 rounded-xl p-4">
@@ -232,6 +235,13 @@ export default function EventList({ events, onUpdate, onRemove, onAddFeed, onAdd
           className="py-1.5 text-xs rounded bg-violet-700/80 hover:bg-violet-600 text-white transition-colors"
         >
           + Custom
+        </button>
+        <button
+          onClick={onAddNeutral}
+          disabled={events.some((e) => e.type === 'neutral')}
+          className="col-span-2 py-1.5 text-xs rounded bg-white/15 hover:bg-white/25 text-white transition-colors disabled:opacity-30 disabled:hover:bg-white/15"
+        >
+          + Neutral start
         </button>
       </div>
     </div>

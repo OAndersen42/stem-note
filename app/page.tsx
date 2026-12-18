@@ -80,6 +80,15 @@ export default function Home() {
     );
   };
 
+  const addNeutral = () => {
+    if (events.some((e) => e.type === 'neutral')) return;
+    const id = `neutral-${Date.now()}`;
+    setEvents((prev) =>
+      [...prev, { id, type: 'neutral' as const, startKm: 0, endKm: 2, label: 'Neutral', editable: true }]
+        .sort((a, b) => a.startKm - b.startKm)
+    );
+  };
+
   const onClickKm = (km: number) => {
     if (addMode !== 'feed') return;
     const id = `feed-${Date.now()}`;
@@ -175,6 +184,7 @@ export default function Home() {
                     onAddSprint={addSprint}
                     onAddCustom={addCustom}
                     onAddCobble={addCobble}
+                    onAddNeutral={addNeutral}
                   />
                 )}
 

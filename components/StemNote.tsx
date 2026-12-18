@@ -29,6 +29,7 @@ function buildLabel(ev: EventRecord, s: NoteSettings): string {
   if (ev.type === 'feed')   return ev.label || 'Feedzone';
   if (ev.type === 'sprint') return ev.label || 'Sprint';
   if (ev.type === 'cobble') return ev.label || 'Cobblestone';
+  if (ev.type === 'neutral') return ev.label || 'Neutral';
   return ev.label || 'Point';
 }
 
@@ -46,6 +47,7 @@ function rowColor(ev: EventRecord, colors: NoteSettings['colors']): RowColor {
   if (ev.type === 'sprint') return colors.sprint;
   if (ev.type === 'cobble') return colors.cobble;
   if (ev.type === 'custom') return colors.custom;
+  if (ev.type === 'neutral') return colors.neutral;
   return { bg: '#ffffff', text: '#000000' };
 }
 
@@ -111,7 +113,7 @@ function ProfileMini({
     (e) => e.type === 'cobble' && e.endKm != null && !isNaN(e.startKm) && !isNaN(e.endKm!) && e.startKm <= totalKm
   );
   const markerEvents = events.filter(
-    (e) => e.type !== 'hill' && e.type !== 'cobble' && !isNaN(e.startKm) && e.startKm >= 0 && e.startKm <= totalKm
+    (e) => e.type !== 'hill' && e.type !== 'cobble' && e.type !== 'neutral' && !isNaN(e.startKm) && e.startKm >= 0 && e.startKm <= totalKm
   );
 
   return (
@@ -274,6 +276,7 @@ const LEGEND_KEYS: { label: string; key: keyof NoteSettings['colors'] }[] = [
   { label: 'Feed',   key: 'feed' },
   { label: 'Sprint', key: 'sprint' },
   { label: 'Cobble', key: 'cobble' },
+  { label: 'Neutral', key: 'neutral' },
   { label: 'Custom', key: 'custom' },
 ];
 
@@ -314,7 +317,7 @@ export default function StemNote({ events, totalKm, raceName, settings, route, s
         <StemRow
           bg={settings.colors.start.bg}
           textColor={settings.colors.start.text}
-          leftKm={fmt(0)}
+          leftKm=""
           label={raceName || 'START'}
           rightKm=""
         />
