@@ -5,11 +5,11 @@ import { RoutePoint, EventRecord } from '@/lib/types';
 
 function hillChartColor(ev: EventRecord): string {
   if (ev.customColor) return ev.customColor.bg;
-  if (ev.category === 'HC') return '#7f1d1d';
+  if (ev.category === 'HC') return '#b91c1c';
   if (ev.category === '1')  return '#dc2626';
   if (ev.category === '2')  return '#ea580c';
-  if (ev.category === '3')  return '#d97706';
-  if (ev.category === '4')  return '#ca8a04';
+  if (ev.category === '3')  return '#f59e0b';
+  if (ev.category === '4')  return '#facc15';
   return '#9ca3af';
 }
 
@@ -139,12 +139,12 @@ export default function ElevationProfile({ route, smoothedEle, events, addMode, 
           .map((e) => (
             <g key={e.id}>
               <rect
-                x={xOf(e.startKm)} y={PAD.top}
-                width={Math.max(0, xOf(e.endKm!) - xOf(e.startKm))}
+                x={xOf(Math.max(0, e.startKm))} y={PAD.top}
+                width={Math.max(0, xOf(Math.max(0, e.endKm!)) - xOf(Math.max(0, e.startKm)))}
                 height={H - PAD.top - PAD.bottom}
                 fill="rgba(255,255,255,0.08)"
               />
-              <line x1={xOf(e.endKm!)} y1={PAD.top} x2={xOf(e.endKm!)} y2={H - PAD.bottom}
+              <line x1={xOf(Math.max(0, e.endKm!))} y1={PAD.top} x2={xOf(Math.max(0, e.endKm!))} y2={H - PAD.bottom}
                 stroke="rgba(255,255,255,0.6)" strokeWidth={1.5} />
             </g>
           ))}

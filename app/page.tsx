@@ -84,7 +84,7 @@ export default function Home() {
     if (events.some((e) => e.type === 'neutral')) return;
     const id = `neutral-${Date.now()}`;
     setEvents((prev) =>
-      [...prev, { id, type: 'neutral' as const, startKm: 0, endKm: 2, label: 'Neutral', editable: true }]
+      [...prev, { id, type: 'neutral' as const, startKm: -2, endKm: 0, label: 'Neutral', editable: true }]
         .sort((a, b) => a.startKm - b.startKm)
     );
   };

@@ -233,31 +233,32 @@ function StemRow({ bg, textColor, leftKm, label, rightKm }: RowProps) {
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: '1.2cm 1fr 1.2cm',
+        gridTemplateColumns: 'auto 1fr auto',
+        columnGap: '1.5mm',
         alignItems: 'center',
-        borderBottom: `1px solid ${textColor === '#ffffff' ? 'rgba(255,255,255,0.25)' : '#000'}`,
-        minHeight: '7mm',
-        padding: '0.5mm 1.5mm',
+        borderBottom: '2px solid #000',
+        minHeight: '9mm',
+        padding: '0.8mm 1.5mm',
         backgroundColor: bg,
         color: textColor,
       }}
     >
-      <span style={{ fontWeight: 700, textAlign: 'left', fontSize: '8.5pt', lineHeight: 1.2 }}>
+      <span style={{ fontWeight: 900, textAlign: 'left', fontSize: '12pt', lineHeight: 1.1, whiteSpace: 'nowrap' }}>
         {leftKm}
       </span>
       {/* Allow wrapping so long labels never truncate */}
       <span
         style={{
           textAlign: 'center',
-          fontWeight: 600,
-          fontSize: '7.5pt',
-          lineHeight: 1.2,
+          fontWeight: 800,
+          fontSize: '9.5pt',
+          lineHeight: 1.15,
           wordBreak: 'break-word',
         }}
       >
         {label}
       </span>
-      <span style={{ fontWeight: 700, textAlign: 'right', fontSize: '8.5pt', lineHeight: 1.2 }}>
+      <span style={{ fontWeight: 900, textAlign: 'right', fontSize: '12pt', lineHeight: 1.1, whiteSpace: 'nowrap' }}>
         {rightKm}
       </span>
     </div>

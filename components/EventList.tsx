@@ -1,6 +1,50 @@
 'use client';
 
+import { useState } from 'react';
 import { EventRecord, RowColor, DEFAULT_NOTE_SETTINGS } from '@/lib/types';
+
+const KM_INPUT_CLASS =
+  'w-full bg-white/10 border border-white/20 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-blue-400 disabled:opacity-30';
+
+// Keeps its own text while typing, so in-between values like "-" or "-0."
+// are not thrown away. A parent update only lands when the input is not focused.
+function KmInput({
+  value,
+  onCommit,
+  allowEmpty = false,
+  disabled = false,
+  placeholder,
+}: {
+  value: number | null;
+  onCommit: (v: number | null) => void;
+  allowEmpty?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+}) {
+  const shown = value == null || isNaN(value) ? '' : String(value);
+  const [text, setText] = useState(shown);
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={focused ? text : shown}
+      placeholder={placeholder}
+      disabled={disabled}
+      className={KM_INPUT_CLASS}
+      onFocus={() => { setText(shown); setFocused(true); }}
+      onBlur={() => setFocused(false)}
+      onChange={(e) => {
+        const t = e.target.value.replace(',', '.');
+        setText(t);
+        if (t.trim() === '') { if (allowEmpty) onCommit(null); return; }
+        const v = Number(t);
+        if (!isNaN(v)) onCommit(v);
+      }}
+    />
+  );
+}
 
 interface Props {
   events: EventRecord[];
@@ -36,12 +80,12 @@ const HAS_END_KM: Record<EventRecord['type'], boolean> = {
 };
 
 const COLOR_PRESETS: Array<{ label: string; color: RowColor }> = [
-  { label: 'HC',    color: { bg: '#7f1d1d', text: '#ffffff' } },
+  { label: 'HC',    color: { bg: '#450a0a', text: '#ffffff' } },
   { label: 'C1',   color: { bg: '#dc2626', text: '#ffffff' } },
   { label: 'C2',   color: { bg: '#ea580c', text: '#ffffff' } },
-  { label: 'C3',   color: { bg: '#d97706', text: '#000000' } },
-  { label: 'C4',   color: { bg: '#fef08a', text: '#000000' } },
-  { label: 'Uncat', color: { bg: '#f3f4f6', text: '#000000' } },
+  { label: 'C3',   color: { bg: '#f59e0b', text: '#000000' } },
+  { label: 'C4',   color: { bg: '#facc15', text: '#000000' } },
+  { label: 'Uncat', color: { bg: '#d1d5db', text: '#000000' } },
   { label: 'White', color: { bg: '#ffffff', text: '#000000' } },
   { label: 'Black', color: { bg: '#000000', text: '#ffffff' } },
 ];
@@ -96,16 +140,10 @@ export default function EventList({ events, onUpdate, onRemove, onAddFeed, onAdd
                   {TYPE_LABELS[ev.type]}
                 </span>
 
-                {/* startKm — no min, supports negatives for neutral-zone start */}
-                <input
-                  type="number"
-                  value={isNaN(ev.startKm) ? '' : ev.startKm}
-                  step={0.1}
-                  className="w-full bg-white/10 border border-white/20 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-blue-400"
-                  onChange={(e) => {
-                    const v = parseFloat(e.target.value);
-                    if (!isNaN(v)) onUpdate(ev.id, { startKm: v });
-                  }}
+                {/* startKm — negatives allowed, e.g. a neutral zone before km 0 */}
+                <KmInput
+                  value={ev.startKm}
+                  onCommit={(v) => { if (v != null) onUpdate(ev.id, { startKm: v }); }}
                 />
 
                 <input
@@ -116,16 +154,12 @@ export default function EventList({ events, onUpdate, onRemove, onAddFeed, onAdd
                   onChange={(e) => onUpdate(ev.id, { label: e.target.value })}
                 />
 
-                <input
-                  type="number"
-                  value={ev.endKm ?? ''}
-                  step={0.1}
+                <KmInput
+                  value={ev.endKm}
+                  allowEmpty
                   placeholder="—"
-                  className="w-full bg-white/10 border border-white/20 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-blue-400 disabled:opacity-30"
                   disabled={!HAS_END_KM[ev.type]}
-                  onChange={(e) =>
-                    onUpdate(ev.id, { endKm: e.target.value ? parseFloat(e.target.value) : null })
-                  }
+                  onCommit={(v) => onUpdate(ev.id, { endKm: v })}
                 />
 
                 <button
@@ -162,7 +196,7 @@ export default function EventList({ events, onUpdate, onRemove, onAddFeed, onAdd
                       <span className="text-[8px] text-white/20">BG</span>
                       <input
                         type="color"
-                        value={effectiveColor?.bg ?? '#f3f4f6'}
+                        value={effectiveColor?.bg ?? '#d1d5db'}
                         className="w-6 h-5 rounded cursor-pointer border-0 bg-transparent p-0"
                         onChange={(e) =>
                           onUpdate(ev.id, {
@@ -179,7 +213,7 @@ export default function EventList({ events, onUpdate, onRemove, onAddFeed, onAdd
                         className="w-6 h-5 rounded cursor-pointer border-0 bg-transparent p-0"
                         onChange={(e) =>
                           onUpdate(ev.id, {
-                            customColor: { bg: effectiveColor?.bg ?? '#f3f4f6', text: e.target.value },
+                            customColor: { bg: effectiveColor?.bg ?? '#d1d5db', text: e.target.value },
                           })
                         }
                       />
